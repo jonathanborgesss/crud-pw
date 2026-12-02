@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Excluir aluno | EduPainel</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="assets/edupainel.css">
+
+    <script src="assets/confirmacao.js" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <a class="brand" href="index.html">
+                <span class="brand-icon"><span class="icon icon-book" aria-hidden="true"></span></span>
+                <span><strong>EduPainel</strong><small>Controle escolar</small></span>
+            </a>
+            <nav class="side-nav" aria-label="Menu principal">
+                <a href="index.html"><span class="icon icon-home" aria-hidden="true"></span> Início</a>
+                <a href="alunos.html" aria-current="page"><span class="icon icon-students" aria-hidden="true"></span> Alunos</a>
+                <a href="professores.html"><span class="icon icon-teacher" aria-hidden="true"></span> Professores</a>
+            </nav>
+        </aside>
+        <div class="workspace">
+            <header class="topbar">
+                <span>Sistema de Controle Escolar</span>
+                <span class="topbar-location">Alunos</span>
+            </header>
+            <main id="conteudo" class="content">
+
+                <a class="back-link" href="alunos.html"><span aria-hidden="true">←</span> Alunos</a>
+                <div class="page-heading">
+                    <h1>Excluir aluno</h1>
+                    <p>Informe o ID do cadastro que deseja remover.</p>
+                </div>
+                <section class="surface form-panel">
+                    <form action="excluir.php" method="post" data-confirmar="Excluir aluno?" data-descricao="O cadastro com este ID será removido." data-botao="Excluir aluno" data-perigosa="true">
+                        <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="id">ID do aluno</label>
+                            <input class="form-control" id="id" name="id" type="number" min="1" step="1" required>
+                        </div>
+                        </div>
+                        <div class="form-actions">
+                            <a class="btn btn-outline-secondary" href="alunos.html">Cancelar</a>
+                            <button class="btn btn-danger" name="excluir" value="1" type="submit">Continuar</button>
+                        </div>
+                    </form>
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

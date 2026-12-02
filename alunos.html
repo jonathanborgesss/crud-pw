@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Alunos | EduPainel</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="assets/edupainel.css">
+    
+</head>
+<body>
+    <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <a class="brand" href="index.html">
+                <span class="brand-icon"><span class="icon icon-book" aria-hidden="true"></span></span>
+                <span><strong>EduPainel</strong><small>Controle escolar</small></span>
+            </a>
+            <nav class="side-nav" aria-label="Menu principal">
+                <a href="index.html"><span class="icon icon-home" aria-hidden="true"></span> Início</a>
+                <a href="alunos.html" aria-current="page"><span class="icon icon-students" aria-hidden="true"></span> Alunos</a>
+                <a href="professores.html"><span class="icon icon-teacher" aria-hidden="true"></span> Professores</a>
+            </nav>
+        </aside>
+        <div class="workspace">
+            <header class="topbar">
+                <span>Sistema de Controle Escolar</span>
+                <span class="topbar-location">Alunos</span>
+            </header>
+            <main id="conteudo" class="content">
+
+                <div class="page-heading">
+                    <h1>Alunos</h1>
+                    <p>Selecione a operação que deseja realizar no cadastro de alunos.</p>
+                </div>
+                <div class="module-grid">
+                    <article class="surface module-card">
+                        <span class="module-icon students"><span class="icon icon-students" aria-hidden="true"></span></span>
+                        <h2>Cadastrar aluno</h2>
+                        <p>Inclua um novo aluno no sistema.</p>
+                        <a class="module-link" href="cadastro.html">Abrir cadastro <span aria-hidden="true">→</span></a>
+                    </article>
+                    <article class="surface module-card">
+                        <span class="module-icon search"><span class="icon icon-search" aria-hidden="true"></span></span>
+                        <h2>Consultar por nome</h2>
+                        <p>Busque pelo nome completo ou por parte dele.</p>
+                        <a class="module-link" href="consultar_nome.html">Buscar por nome <span aria-hidden="true">→</span></a>
+                    </article>
+                    <article class="surface module-card">
+                        <span class="module-icon search"><span class="icon icon-search" aria-hidden="true"></span></span>
+                        <h2>Consultar por ID</h2>
+                        <p>Localize um aluno pelo número do cadastro.</p>
+                        <a class="module-link" href="consultar_id.html">Buscar por ID <span aria-hidden="true">→</span></a>
+                    </article>
+                    <article class="surface module-card">
+                        <span class="module-icon edit"><span class="icon icon-edit" aria-hidden="true"></span></span>
+                        <h2>Alterar aluno</h2>
+                        <p>Localize o cadastro e edite os dados do aluno.</p>
+                        <a class="module-link" href="alterar.php">Editar cadastro <span aria-hidden="true">→</span></a>
+                    </article>
+                    <article class="surface module-card">
+                        <span class="module-icon delete"><span class="icon icon-delete" aria-hidden="true"></span></span>
+                        <h2>Excluir aluno</h2>
+                        <p>Informe o ID e confirme a exclusão.</p>
+                        <a class="module-link" href="excluir.html">Abrir exclusão <span aria-hidden="true">→</span></a>
+                    </article>
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+</html>
