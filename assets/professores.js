@@ -1,20 +1,50 @@
 "use strict";
 
-const chaveProfessores = "edupainel.professores.v1";
+const endpointProfessores = "professores_api.php";
 const camposProfessor = ["nome", "disciplina", "email"];
 
-function carregarProfessores() {
-    const dados = JSON.parse(localStorage.getItem(chaveProfessores) ?? "[]");
-    if (!Array.isArray(dados) || dados.some((professor) =>
-        !professor || typeof professor.id !== "string" ||
-        camposProfessor.some((campo) => typeof professor[campo] !== "string"))) {
-        throw new Error("Formato de dados inválido.");
+async function requisitarApi(url, opcoes = {}) {
+    const resposta = await fetch(url, {
+        headers: {
+            "Accept": "application/json",
+            ...(opcoes.body ? { "Content-Type": "application/json" } : {})
+        },
+        ...opcoes
+    });
+
+    let dados = {};
+    try {
+        dados = await resposta.json();
+    } catch {
+        dados = {};
     }
+
+    if (!resposta.ok) {
+        const erro = new Error(dados.erro || "Erro ao comunicar com o servidor.");
+        erro.status = resposta.status;
+        throw erro;
+    }
+
     return dados;
 }
 
-function gravarProfessores(professores) {
-    localStorage.setItem(chaveProfessores, JSON.stringify(professores));
+async function carregarProfessores(termo = "") {
+    const url = termo
+        ? endpointProfessores + "?busca=" + encodeURIComponent(termo)
+        : endpointProfessores;
+    const dados = await requisitarApi(url);
+    if (!Array.isArray(dados.professores)) {
+        throw new Error("Formato de resposta inválido.");
+    }
+    return dados.professores;
+}
+
+async function carregarProfessorPorId(id) {
+    const dados = await requisitarApi(endpointProfessores + "?id=" + encodeURIComponent(id));
+    if (!dados.professor || typeof dados.professor.id !== "string") {
+        throw new Error("Professor não encontrado.");
+    }
+    return dados.professor;
 }
 
 function mostrarMensagem(texto, tipo) {
@@ -22,10 +52,6 @@ function mostrarMensagem(texto, tipo) {
     mensagem.className = "feedback " + tipo;
     mensagem.textContent = texto;
     mensagem.hidden = false;
-}
-
-function normalizar(texto) {
-    return texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR");
 }
 
 function criarLinhaProfessor(professor, aoExcluir) {
@@ -64,26 +90,22 @@ function iniciarListagem() {
     const filtro = document.querySelector("#consulta-aplicada");
     let consulta = "";
 
-    function renderizar() {
+    async function renderizar() {
         try {
-            const termo = normalizar(consulta);
-            const professores = carregarProfessores()
-                .filter((professor) => camposProfessor.some((campo) =>
-                    normalizar(professor[campo]).includes(termo)))
-                .sort((primeiro, segundo) => primeiro.nome.localeCompare(segundo.nome, "pt-BR"));
+            const professores = await carregarProfessores(consulta);
             corpo.replaceChildren(...professores.map((professor) =>
                 criarLinhaProfessor(professor, excluirProfessor)));
             tabela.hidden = professores.length === 0;
             vazio.hidden = !tabela.hidden;
             if (tabela.hidden) {
-                vazio.textContent = termo
+                vazio.textContent = consulta
                     ? "Nenhum professor corresponde à busca."
                     : "Nenhum professor cadastrado. Use Novo professor para começar.";
             }
-        } catch {
+        } catch (erro) {
             tabela.hidden = true;
             vazio.hidden = false;
-            vazio.textContent = "Não foi possível carregar os cadastros neste navegador.";
+            vazio.textContent = erro.message || "Não foi possível carregar os cadastros do banco de dados.";
         }
     }
 
@@ -99,14 +121,14 @@ function iniciarListagem() {
             consulta = termo;
             filtro.textContent = consulta ? "Consulta por “" + consulta + "”" : "";
             filtro.hidden = !consulta;
-            renderizar();
+            await renderizar();
         }
     });
 
     async function excluirProfessor(cadastro) {
         const autorizado = await confirmarAcao({
             titulo: "Excluir professor?",
-            descricao: "O cadastro será removido.",
+            descricao: "O cadastro será removido do banco de dados.",
             botao: "Excluir professor",
             perigosa: true,
             dados: [["Professor", cadastro.nome], ["E-mail", cadastro.email]]
@@ -116,18 +138,16 @@ function iniciarListagem() {
         }
 
         try {
-            const professores = carregarProfessores();
-            const atualizados = professores.filter((professor) => professor.id !== cadastro.id);
-            if (atualizados.length === professores.length) {
-                mostrarMensagem("Esse cadastro já foi removido.", "error");
-            } else {
-                gravarProfessores(atualizados);
-                mostrarMensagem("Professor excluído com sucesso.", "success");
-            }
-            renderizar();
+            await requisitarApi(endpointProfessores, {
+                method: "POST",
+                body: JSON.stringify({ acao: "excluir", id: cadastro.id })
+            });
+            mostrarMensagem("Professor excluído com sucesso.", "success");
+            await renderizar();
             busca.focus();
-        } catch {
-            mostrarMensagem("Não foi possível excluir o professor. Tente novamente.", "error");
+        } catch (erro) {
+            mostrarMensagem(erro.message || "Não foi possível excluir o professor. Tente novamente.", "error");
+            await renderizar();
         }
     }
 
@@ -139,26 +159,17 @@ function iniciarListagem() {
         history.replaceState(null, "", url.href);
     }
 
-    window.addEventListener("storage", (evento) => {
-        if (evento.key === chaveProfessores || evento.key === null) {
-            renderizar();
-        }
-    });
     renderizar();
 }
 
-function iniciarFormulario(formulario) {
+async function iniciarFormulario(formulario) {
     const id = new URLSearchParams(window.location.search).get("id");
-    const edicao = id !== null;
+    const edicao = id !== null && id.trim() !== "";
     const entradas = camposProfessor.map((campo) => formulario.elements.namedItem(campo));
 
     try {
         if (edicao) {
-            const professor = carregarProfessores().find((registro) => registro.id === id);
-            if (!professor) {
-                mostrarMensagem("Professor não encontrado. Volte à lista para selecionar um cadastro.", "error");
-                return;
-            }
+            const professor = await carregarProfessorPorId(id);
             document.title = "Editar professor | EduPainel";
             document.querySelector("#titulo-formulario").textContent = "Editar professor";
             document.querySelector("#salvar-professor").textContent = "Revisar alterações";
@@ -168,8 +179,8 @@ function iniciarFormulario(formulario) {
         }
         formulario.hidden = false;
         protegerRascunho(formulario);
-    } catch {
-        mostrarMensagem("Não foi possível abrir o cadastro neste navegador.", "error");
+    } catch (erro) {
+        mostrarMensagem(erro.message || "Não foi possível abrir o cadastro no banco de dados.", "error");
         return;
     }
 
@@ -193,30 +204,25 @@ function iniciarFormulario(formulario) {
         }
 
         try {
-            const professores = carregarProfessores();
-            const professorId = id ?? Array.from(crypto.getRandomValues(new Uint32Array(4)), (parte) =>
-                parte.toString(16).padStart(8, "0")).join("");
-            const dados = { id: professorId };
-            for (const entrada of entradas) {
-                dados[entrada.name] = entrada.value;
-            }
-
+            const payload = {
+                acao: edicao ? "atualizar" : "cadastrar"
+            };
             if (edicao) {
-                const indice = professores.findIndex((professor) => professor.id === id);
-                if (indice === -1) {
-                    mostrarMensagem("Esse cadastro foi removido. Volte à lista de professores.", "error");
-                    return;
-                }
-                professores[indice] = dados;
-            } else {
-                professores.push(dados);
+                payload.id = id;
+            }
+            for (const entrada of entradas) {
+                payload[entrada.name] = entrada.value;
             }
 
-            gravarProfessores(professores);
+            await requisitarApi(endpointProfessores, {
+                method: "POST",
+                body: JSON.stringify(payload)
+            });
+
             const resultado = edicao ? "atualizado" : "cadastrado";
             window.location.assign("professores.html?resultado=" + resultado);
-        } catch {
-            mostrarMensagem("Não foi possível salvar o cadastro neste navegador.", "error");
+        } catch (erro) {
+            mostrarMensagem(erro.message || "Não foi possível salvar o cadastro no banco de dados.", "error");
         }
     });
 }

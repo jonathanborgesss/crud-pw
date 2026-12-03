@@ -6,9 +6,10 @@ $aluno = null;
 
 // ETAPA 1: Buscar o aluno pelo ID para preencher o formulário
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['buscar_id'])) {
-    $id = trim($_POST['id']);
+    $idRaw = trim($_POST['id'] ?? '');
+    $id = filter_var($idRaw, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
-    if (!empty($id)) {
+    if ($id !== false) {
         $stmt = $conn->prepare("SELECT id_alunos, nome, idade, email, cidade FROM alunos WHERE id_alunos = ?");
         $stmt->bind_param("i", $id);
         $stmt->execute();
@@ -27,24 +28,34 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['buscar_id'])) {
 
 // ETAPA 2: Executar a alteração dos dados no banco de dados após a edição nos inputs
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['atualizar'])) {
-    $id = trim($_POST['id']);
-    $nome = trim($_POST['nome']);
-    $idade = trim($_POST['idade']);
-    $email = trim($_POST['email']);
-    $cidade = trim($_POST['cidade']);
+    $idRaw = trim($_POST['id'] ?? '');
+    $id = filter_var($idRaw, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $nome = trim($_POST['nome'] ?? '');
+    $idadeRaw = trim($_POST['idade'] ?? '');
+    $idade = filter_var($idadeRaw, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $email = trim($_POST['email'] ?? '');
+    $cidade = trim($_POST['cidade'] ?? '');
 
-    if (!empty($id) && !empty($nome) && !empty($idade) && !empty($email) && !empty($cidade)) {
-        $stmt = $conn->prepare("UPDATE alunos SET nome = ?, idade = ?, email = ?, cidade = ? WHERE id_alunos = ?");
-        $stmt->bind_param("sissi", $nome, $idade, $email, $cidade, $id);
-
-        if ($stmt->execute()) {
-            $mensagem = "Informações do aluno alteradas com sucesso!";
+    if ($id !== false && $nome !== '' && $idade !== false && $email !== '' && $cidade !== '') {
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $mensagem = "Por favor, informe um e-mail válido.";
         } else {
-            $mensagem = "Erro ao alterar as informações do aluno.";
+            try {
+                $stmt = $conn->prepare("UPDATE alunos SET nome = ?, idade = ?, email = ?, cidade = ? WHERE id_alunos = ?");
+                $stmt->bind_param("sissi", $nome, $idade, $email, $cidade, $id);
+                $stmt->execute();
+                $stmt->close();
+                $mensagem = "Informações do aluno alteradas com sucesso!";
+            } catch (mysqli_sql_exception $e) {
+                if ((int) $e->getCode() === 1062) {
+                    $mensagem = "Já existe outro aluno cadastrado com esse e-mail.";
+                } else {
+                    $mensagem = "Erro ao alterar as informações do aluno.";
+                }
+            }
         }
-        $stmt->close();
     } else {
-        $mensagem = "Por favor, preencha todos os campos.";
+        $mensagem = "Por favor, preencha todos os campos corretamente.";
     }
 }
 $conn->close();

@@ -1,42 +1,56 @@
 <?php
-
 require_once("conexao.php");
+require_once("includes/layout.php");
 
-if ($_SERVER["REQUEST_METHOD"]=="POST")
-    {
-        $nome = trim($_POST['nome']);
-        $idade = trim($_POST['idade']);
-        $email = trim($_POST['email']);
-        $cidade = trim($_POST['cidade']);
+$mensagem = "Envie o formulário de cadastro para registrar um aluno.";
+$tipo = "error";
+$idGerado = null;
 
-    if (!empty("$nome") && !empty("$idade") && !empty("$email") && !empty("$cidade"))
-        {
-            $stmt = $conn->prepare("INSERT INTO alunos (nome, idade, email, cidade) VALUES (?,?,?,?)");
-            $stmt->bind_param("siss",$nome,$idade,$email,$cidade);
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $nome   = trim($_POST["nome"] ?? "");
+    $idade  = trim($_POST["idade"] ?? "");
+    $email  = trim($_POST["email"] ?? "");
+    $cidade = trim($_POST["cidade"] ?? "");
 
-            if ($stmt->execute()) 
-            {
-               echo ("<h3>Aluno cadastrado com sucesso </h3>");
+    $idadeInt = filter_var($idade, FILTER_VALIDATE_INT, ["options" => ["min_range" => 1]]);
+
+    if ($nome !== "" && $idadeInt !== false && $email !== "" && $cidade !== "") {
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $mensagem = "Por favor, informe um e-mail válido.";
+        } else {
+            try {
+                $stmt = $conn->prepare("INSERT INTO alunos (nome, idade, email, cidade) VALUES (?, ?, ?, ?)");
+                $stmt->bind_param("siss", $nome, $idadeInt, $email, $cidade);
+                $stmt->execute();
+                $idGerado = $conn->insert_id;
+                $stmt->close();
+
+                $mensagem = "Aluno cadastrado com sucesso! ID gerado: " . $idGerado . ".";
+                $tipo = "success";
+            } catch (mysqli_sql_exception $e) {
+                if ((int) $e->getCode() === 1062) {
+                    $mensagem = "Já existe um aluno cadastrado com este e-mail.";
+                } else {
+                    $mensagem = "Erro ao cadastrar o aluno.";
+                }
             }
-            else
-            {
-                if ($conn->errno == 1062)
-                    {
-                        echo ("<h3>ALUNO JÁ CADASTRADO </h3>");
-                    }
-                else
-                    {
-                        echo ("<h3>Erro ao cadastrar o aluno </h3>");
-                    }
-            }
-            $stmt->close();
         }
-           
-        else
-            {
-                  echo ("<h3>Por favor, preencher todos os campos</h3>");
-            }
-
+    } else {
+        $mensagem = "Por favor, preencha todos os campos corretamente.";
     }
-    $conn->close();
+}
+
+$conn->close();
+
+renderizarInicioPagina("Cadastrar aluno");
 ?>
+                <div class="page-heading">
+                    <h1>Cadastrar aluno</h1>
+                </div>
+                <p class="feedback <?php echo escaparHtml($tipo); ?>" role="status"><?php echo escaparHtml($mensagem); ?></p>
+                <div class="module-actions">
+                    <a class="btn btn-primary" href="cadastro.html">Cadastrar outro aluno</a>
+                    <a class="btn btn-outline-secondary" href="alunos.html">Voltar para Alunos</a>
+                </div>
+<?php
+renderizarFimPagina();
