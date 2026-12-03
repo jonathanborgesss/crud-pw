@@ -6,14 +6,16 @@
     <title>Início | EduPainel</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
     <link rel="stylesheet" href="assets/edupainel.css">
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
     
+    <script src="assets/dashboard.js" defer></script>
 </head>
 <body>
     <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
     <div class="app-layout">
         <aside class="sidebar">
             <a class="brand" href="index.html">
-                <span class="brand-icon"><span class="icon icon-book" aria-hidden="true"></span></span>
+                <img class="brand-logo" src="assets/logo.svg" alt="" width="42" height="42">
                 <span><strong>EduPainel</strong><small>Controle escolar</small></span>
             </a>
             <nav class="side-nav" aria-label="Menu principal">
@@ -31,33 +33,54 @@
                 <section class="hero" aria-labelledby="titulo">
                     <div class="hero-copy">
                         <h1 id="titulo">Sistema de Controle Escolar</h1>
-                        <p>Acesse os cadastros de alunos e professores.</p>
+                        <p>Cadastre e consulte alunos e professores.</p>
+                        <div class="hero-actions">
+                            <a class="btn" href="cadastro.html">Novo aluno</a>
+                            <a class="btn" href="professor-formulario.html">Novo professor</a>
+                        </div>
                     </div>
                     <img class="hero-character" src="assets/robo.png" alt="" width="540" height="540" fetchpriority="high">
                 </section>
                 <h2 class="section-title">Cadastros</h2>
+                <p class="query-status dashboard-status" id="situacao-dashboard" role="status">Consultando totais…</p>
                 <div class="module-grid">
-                    <article class="surface module-card">
-                        <div class="module-heading">
-                            <span class="module-icon students"><span class="icon icon-students" aria-hidden="true"></span></span>
-                            <h3>Alunos</h3>
-                        </div>
-                        <div class="module-actions">
-                            <a class="btn btn-outline-secondary" href="alunos.html">Ver opções</a>
-                            <a class="btn btn-primary" href="cadastro.html">Cadastrar aluno</a>
+                    <article class="surface metric-card">
+                        <span class="module-icon students"><span class="icon icon-students" aria-hidden="true"></span></span>
+                        <div>
+                            <h3>Alunos cadastrados</h3>
+                            <p class="metric-total" data-total="alunos">—</p>
+                            <a class="module-link" href="alunos.html">Consultar alunos</a>
                         </div>
                     </article>
-                    <article class="surface module-card">
-                        <div class="module-heading">
-                            <span class="module-icon teacher"><span class="icon icon-teacher" aria-hidden="true"></span></span>
-                            <h3>Professores</h3>
-                        </div>
-                        <div class="module-actions">
-                            <a class="btn btn-outline-secondary" href="professores.html">Ver professores</a>
-                            <a class="btn btn-primary" href="professor-formulario.html">Cadastrar professor</a>
+                    <article class="surface metric-card">
+                        <span class="module-icon teacher"><span class="icon icon-teacher" aria-hidden="true"></span></span>
+                        <div>
+                            <h3>Professores cadastrados</h3>
+                            <p class="metric-total" data-total="professores">—</p>
+                            <a class="module-link" href="professores.html">Consultar professores</a>
                         </div>
                     </article>
                 </div>
+                <section id="recentes" aria-labelledby="recentes-titulo" hidden>
+                    <h2 class="section-title" id="recentes-titulo">Cadastros recentes</h2>
+                    <div class="surface table-panel">
+                        <form id="filtros-recentes" class="filters-bar" role="search" aria-label="Filtrar cadastros recentes">
+                            <label>Nome<input class="form-control" type="search" name="nome" placeholder="Buscar por nome"></label>
+                            <label>Tipo<select class="form-select" name="tipo"><option value="">Todos</option><option value="Aluno">Alunos</option><option value="Professor">Professores</option></select></label>
+                            <label>Período<select class="form-select" name="dias"><option value="">Qualquer data</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select></label>
+                            <button class="btn btn-primary" type="submit">Filtrar</button>
+                            <button class="btn btn-outline-secondary" type="reset">Limpar filtros</button>
+                        </form>
+                        <p class="query-status" id="status-recentes" role="status"></p>
+                        <p class="empty-state" hidden></p>
+                        <div class="table-responsive" role="region" aria-label="Cadastros recentes" tabindex="0" hidden>
+                            <table class="table align-middle">
+                                <thead><tr><th scope="col">Nome</th><th scope="col">Tipo</th><th scope="col">Data do cadastro</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
             </main>
         </div>
     </div>

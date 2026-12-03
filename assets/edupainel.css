@@ -325,3 +325,24 @@ h1, h2 { line-height: 1.16; }
     .heading-row { flex-direction: column; }
     .table > :not(caption) > * > * { padding-inline: 10px; }
 }
+
+.brand-logo { flex: none; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
+.hero-actions .btn { background: #fff; color: var(--sidebar); }
+.hero-actions .btn:hover { background: #eaf0ff; }
+.metric-card { display: flex; align-items: flex-start; gap: 15px; padding: 21px; }
+.metric-card h3 { margin: 0; color: var(--muted); font-size: .93rem; }
+.metric-total { margin: 3px 0 8px; font-weight: 750; font-size: 2rem; line-height: 1.1; }
+.dashboard-status { padding-inline: 0; }
+.dashboard-status:empty { display: none; }
+.directory-panel { margin-top: 20px; }
+.directory-alternatives { margin-top: 18px; color: var(--muted); }
+.directory-alternatives summary { cursor: pointer; width: fit-content; color: var(--primary-dark); font-weight: 650; }
+#lista-alunos td:last-child { min-width: 125px; }
+
+.filters-bar { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; padding: 14px 22px; }
+.table-toolbar + .filters-bar { padding-top: 0; }
+.filters-bar label { flex: 0 1 190px; display: grid; gap: 3px; font-size: .88rem; font-weight: 650; }
+.filters-bar .form-select { width: 100%; min-height: 43px; color: var(--ink); border: 1px solid #b9c4d9; border-radius: 8px; padding-inline: .65rem; font: inherit; }
+.filters-bar .form-select:disabled { opacity: .65; }
+@media (max-width: 535px) { .filters-bar label { flex: 1 1 100%; } }

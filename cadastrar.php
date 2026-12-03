@@ -5,6 +5,7 @@ require_once("includes/layout.php");
 $mensagem = "Envie o formulário de cadastro para registrar um aluno.";
 $tipo = "error";
 $idGerado = null;
+$valores = [];
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $nome   = trim($_POST["nome"] ?? "");
@@ -12,6 +13,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $email  = trim($_POST["email"] ?? "");
     $cidade = trim($_POST["cidade"] ?? "");
 
+    $valores = ["nome" => $nome, "idade" => $idade, "email" => $email, "cidade" => $cidade];
     $idadeInt = filter_var($idade, FILTER_VALIDATE_INT, ["options" => ["min_range" => 1]]);
 
     if ($nome !== "" && $idadeInt !== false && $email !== "" && $cidade !== "") {
@@ -43,6 +45,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 $conn->close();
 
 renderizarInicioPagina("Cadastrar aluno");
+if ($tipo === "error" && $valores !== []) {
+    require __DIR__ . "/includes/novo-aluno-tentar-novamente.php";
+    renderizarFimPagina();
+    exit;
+}
 ?>
                 <div class="page-heading">
                     <h1>Cadastrar aluno</h1>

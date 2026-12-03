@@ -18,13 +18,14 @@ function renderizarInicioPagina(string $tituloPagina, string $localizacao = 'Alu
     <title>{$tituloEscapado} | EduPainel</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
     <link rel="stylesheet" href="assets/edupainel.css">
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 </head>
 <body>
     <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
     <div class="app-layout">
         <aside class="sidebar">
             <a class="brand" href="index.html">
-                <span class="brand-icon"><span class="icon icon-book" aria-hidden="true"></span></span>
+                <img class="brand-logo" src="assets/logo.svg" alt="" width="42" height="42">
                 <span><strong>EduPainel</strong><small>Controle escolar</small></span>
             </a>
             <nav class="side-nav" aria-label="Menu principal">

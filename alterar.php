@@ -5,8 +5,10 @@ $mensagem = "";
 $aluno = null;
 
 // ETAPA 1: Buscar o aluno pelo ID para preencher o formulário
-if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['buscar_id'])) {
-    $idRaw = trim($_POST['id'] ?? '');
+$buscaPost = $_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["buscar_id"]);
+$buscaDireta = $_SERVER["REQUEST_METHOD"] === "GET" && array_key_exists("id", $_GET);
+if ($buscaPost || $buscaDireta) {
+    $idRaw = $buscaDireta ? $_GET["id"] : ($_POST["id"] ?? "");
     $id = filter_var($idRaw, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
     if ($id !== false) {
@@ -36,6 +38,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['atualizar'])) {
     $email = trim($_POST['email'] ?? '');
     $cidade = trim($_POST['cidade'] ?? '');
 
+    if ($id !== false) {
+        $aluno = ["id_alunos" => $id, "nome" => $nome, "idade" => $idadeRaw, "email" => $email, "cidade" => $cidade];
+    }
+
     if ($id !== false && $nome !== '' && $idade !== false && $email !== '' && $cidade !== '') {
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $mensagem = "Por favor, informe um e-mail válido.";
@@ -44,8 +50,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['atualizar'])) {
                 $stmt = $conn->prepare("UPDATE alunos SET nome = ?, idade = ?, email = ?, cidade = ? WHERE id_alunos = ?");
                 $stmt->bind_param("sissi", $nome, $idade, $email, $cidade, $id);
                 $stmt->execute();
+                $alterados = $stmt->affected_rows;
                 $stmt->close();
-                $mensagem = "Informações do aluno alteradas com sucesso!";
+                $existe = $alterados > 0;
+                if (!$existe) {
+                    $busca = $conn->prepare("SELECT id_alunos FROM alunos WHERE id_alunos = ?");
+                    $busca->bind_param("i", $id);
+                    $busca->execute();
+                    $existe = $busca->get_result()->num_rows > 0;
+                    $busca->close();
+                }
+                if ($existe) {
+                    header("Location: alunos.html?resultado=atualizado", true, 303);
+                    exit;
+                }
+                $mensagem = "O cadastro não foi encontrado.";
+                $aluno = null;
             } catch (mysqli_sql_exception $e) {
                 if ((int) $e->getCode() === 1062) {
                     $mensagem = "Já existe outro aluno cadastrado com esse e-mail.";
@@ -69,6 +89,7 @@ $conn->close();
     <title>Alterar aluno | EduPainel</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
     <link rel="stylesheet" href="assets/edupainel.css">
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
     
     <script src="assets/confirmacao.js" defer></script>
     <script src="assets/cadastro.js" defer></script>
@@ -78,7 +99,7 @@ $conn->close();
     <div class="app-layout">
         <aside class="sidebar">
             <a class="brand" href="index.html">
-                <span class="brand-icon"><span class="icon icon-book" aria-hidden="true"></span></span>
+                <img class="brand-logo" src="assets/logo.svg" alt="" width="42" height="42">
                 <span><strong>EduPainel</strong><small>Controle escolar</small></span>
             </a>
             <nav class="side-nav" aria-label="Menu principal">
@@ -97,7 +118,7 @@ $conn->close();
                 <a class="back-link" href="alunos.html"><span aria-hidden="true">←</span> Alunos</a>
 
                 <?php if ($mensagem !== ""): ?>
-                    <p class="surface response-note" role="status"><?php echo htmlspecialchars($mensagem, ENT_QUOTES, "UTF-8"); ?></p>
+                    <p class="feedback error response-note" role="alert"><?php echo htmlspecialchars($mensagem, ENT_QUOTES, "UTF-8"); ?></p>
                 <?php endif; ?>
 
                 <section class="surface form-panel record-panel<?php echo $aluno !== null ? " entry-panel" : ""; ?>">

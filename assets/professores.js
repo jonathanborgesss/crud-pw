@@ -88,23 +88,57 @@ function iniciarListagem() {
     const vazio = document.querySelector("#lista-vazia");
     const busca = document.querySelector("#busca");
     const filtro = document.querySelector("#consulta-aplicada");
+    const disciplina = document.querySelector("#filtro-disciplina");
     let consulta = "";
+    let registros = [];
+    let consultaAtual = 0;
+
+    function mostrarResultados() {
+        const selecionada = disciplina.value;
+        const professores = registros.filter((professor) => !selecionada || professor.disciplina === selecionada);
+        corpo.replaceChildren(...professores.map((professor) => criarLinhaProfessor(professor, excluirProfessor)));
+        tabela.hidden = professores.length === 0;
+        vazio.hidden = !tabela.hidden;
+        vazio.textContent = consulta || selecionada
+            ? "Nenhum professor corresponde à busca ou ao filtro."
+            : "Nenhum professor cadastrado. Use Novo professor para começar.";
+        filtro.textContent = new Intl.NumberFormat("pt-BR").format(professores.length) +
+            (professores.length === 1 ? " professor encontrado" : " professores encontrados") +
+            (consulta ? " · Busca por “" + consulta + "”" : "");
+        filtro.hidden = false;
+    }
+
+    disciplina.addEventListener("change", mostrarResultados);
+    document.querySelector("#limpar-professores").addEventListener("click", () => {
+        busca.value = "";
+        disciplina.value = "";
+        consulta = "";
+        renderizar();
+    });
 
     async function renderizar() {
+        const requisicao = ++consultaAtual;
+        tabela.hidden = true;
+        disciplina.disabled = true;
+        vazio.hidden = false;
+        vazio.textContent = "Carregando professores…";
+        filtro.hidden = true;
         try {
             const professores = await carregarProfessores(consulta);
-            corpo.replaceChildren(...professores.map((professor) =>
-                criarLinhaProfessor(professor, excluirProfessor)));
-            tabela.hidden = professores.length === 0;
-            vazio.hidden = !tabela.hidden;
-            if (tabela.hidden) {
-                vazio.textContent = consulta
-                    ? "Nenhum professor corresponde à busca."
-                    : "Nenhum professor cadastrado. Use Novo professor para começar.";
+            if (requisicao !== consultaAtual) return;
+            registros = professores;
+            if (!consulta) {
+                const selecionada = disciplina.value;
+                const opcoes = [...new Set(professores.map((professor) => professor.disciplina))];
+                opcoes.sort((a, b) => a.localeCompare(b, "pt-BR"));
+                disciplina.replaceChildren(new Option("Todas as disciplinas", ""),
+                    ...opcoes.map((nome) => new Option(nome, nome)));
+                if (opcoes.includes(selecionada)) disciplina.value = selecionada;
             }
+            disciplina.disabled = disciplina.options.length === 1;
+            mostrarResultados();
         } catch (erro) {
-            tabela.hidden = true;
-            vazio.hidden = false;
+            if (requisicao !== consultaAtual) return;
             vazio.textContent = erro.message || "Não foi possível carregar os cadastros do banco de dados.";
         }
     }
@@ -116,11 +150,9 @@ function iniciarListagem() {
             titulo: "Consultar professores?",
             descricao: termo ? "Confira o termo da pesquisa." : "Serão exibidos todos os cadastros.",
             botao: "Consultar",
-            dados: termo ? [["Busca", termo]] : []
+            dados: termo ? [["Nome, disciplina, e-mail ou ID", termo]] : []
         })) {
             consulta = termo;
-            filtro.textContent = consulta ? "Consulta por “" + consulta + "”" : "";
-            filtro.hidden = !consulta;
             await renderizar();
         }
     });

@@ -95,10 +95,11 @@ try {
             $stmt = $conn->prepare(
                 'SELECT id_professores, nome, disciplina, email
                  FROM professores
-                 WHERE nome LIKE ? OR disciplina LIKE ? OR email LIKE ?
+                 WHERE nome LIKE ? OR disciplina LIKE ? OR email LIKE ? OR id_professores = ?
                  ORDER BY nome ASC'
             );
-            $stmt->bind_param('sss', $termo, $termo, $termo);
+            $idBusca = filter_var($busca, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
+            $stmt->bind_param('sssi', $termo, $termo, $termo, $idBusca);
         } else {
             $stmt = $conn->prepare(
                 'SELECT id_professores, nome, disciplina, email
